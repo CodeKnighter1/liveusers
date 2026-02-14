@@ -58,8 +58,9 @@ export const memoizedExpensiveCompute = (() => {
   return (user: User): ComputedUserMetrics => {
     const cacheKey = `${user.id}-${user.status}-${user.lastLogin}`;
     
-    if (cache.has(cacheKey)) {
-      return cache.get(cacheKey)!;
+    const cachedResult = cache.get(cacheKey);
+    if (cachedResult) {
+      return cachedResult;
     }
 
     const result = expensiveCompute(user);
@@ -68,7 +69,9 @@ export const memoizedExpensiveCompute = (() => {
     // Prevent memory leak - keep cache size under 1000
     if (cache.size > 1000) {
       const firstKey = cache.keys().next().value;
-      cache.delete(firstKey);
+      if (firstKey !== undefined) {
+        cache.delete(firstKey);
+      }
     }
 
     return result;

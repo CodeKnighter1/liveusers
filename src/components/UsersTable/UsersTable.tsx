@@ -34,20 +34,6 @@ const StatusBadge: React.FC<{ status: User['status'] }> = ({ status }) => {
   );
 };
 
-const RiskBadge: React.FC<{ risk: 'low' | 'medium' | 'high' }> = ({ risk }) => {
-  const styles = {
-    low: 'bg-sky-50 text-sky-700',
-    medium: 'bg-orange-50 text-orange-700',
-    high: 'bg-red-50 text-red-700',
-  };
-
-  return (
-    <span className={`px-2 py-0.5 rounded text-[11px] font-medium uppercase ${styles[risk]}`}>
-      {risk}
-    </span>
-  );
-};
-
 interface UsersTableProps {
   data: User[];
 }
@@ -141,7 +127,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({ data }) => {
         const metrics = memoizedExpensiveCompute(info.row.original);
         return (
           <div className="flex items-center gap-3 w-full">
-            <div className="flex-1 bg-gray-200 h-1.5 rounded-full overflow-hidden min-w-[60px]">
+            <div className="flex-1 bg-gray-200 h-1.5 rounded-full overflow-hidden min-w-15">
               <div
                 className="bg-blue-500 h-full transition-all duration-500"
                 style={{ width: `${metrics.activityScore}%` }}

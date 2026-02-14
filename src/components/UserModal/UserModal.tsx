@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { type User } from '@/types/users';
 import { useUserStore } from '@/store/userStore';
 import { useOptimisticUpdate } from '@/hooks/useOptimisticUpdate';
@@ -12,139 +12,81 @@ interface UserModalProps {
 export const UserModal: React.FC<UserModalProps> = ({ user, onClose }) => {
   const updateUser = useUserStore((state) => state.updateUser);
 
-  const handleUpdate = useCallback(
-    async (updatedData: Partial<User>) => {
-      await updateUser({
-        id: user.id,
-        data: updatedData,
-      });
-    },
-    [user.id, updateUser]
-  );
+  // Modal ochilganda skrolni bloklash
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = 'unset'; };
+  }, []);
+
+  const handleUpdate = useCallback(async (updatedData: Partial<User>) => {
+    await updateUser({ id: user.id, data: updatedData });
+  }, [user.id, updateUser]);
 
   const { isSaving, error, executeUpdate, clearError } = useOptimisticUpdate({
     onUpdate: handleUpdate,
-    onSuccess: () => {
-      // Success handled by optimistic update in store
-    },
-    onError: (err) => {
-      console.error('Failed to update user:', err);
-    },
+    onSuccess: onClose, // Muvaffaqiyatli saqlangach modalni yopamiz
+    onError: (err) => console.error('Failed to update user:', err),
   });
 
-  const handleSubmit = useCallback(
-    (updatedData: Partial<User>) => {
-      executeUpdate(updatedData);
-    },
-    [executeUpdate]
-  );
-
-  const handleBackdropClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (e.target === e.currentTarget && !isSaving) {
-        onClose();
-      }
-    },
-    [onClose, isSaving]
-  );
+  const handleBackdropClick = useCallback((e: React.MouseEvent) => {
+    if (e.target === e.currentTarget && !isSaving) onClose();
+  }, [onClose, isSaving]);
 
   return (
     <div
       onClick={handleBackdropClick}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '1rem',
-      }}
+      className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300"
     >
-      <div
-        style={{
-          backgroundColor: 'white',
-          borderRadius: '8px',
-          maxWidth: '600px',
-          width: '100%',
-          maxHeight: '90vh',
-          overflow: 'auto',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        }}
-      >
-        <div
-          style={{
-            padding: '1.5rem',
-            borderBottom: '1px solid #e0e0e0',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            position: 'sticky',
-            top: 0,
-            backgroundColor: 'white',
-            zIndex: 1,
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: '1.5rem' }}>Edit User</h2>
+      <div className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl shadow-slate-900/20 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-8 duration-300">
+        
+        {/* Header Section */}
+        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 bg-white sticky top-0 z-10">
+          <div className="space-y-1">
+            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+              Edit Profile
+            </h2>
+            <p className="text-xs font-medium text-slate-400 uppercase tracking-widest">
+              Update member information
+            </p>
+          </div>
+          
           <button
             onClick={onClose}
             disabled={isSaving}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '1.5rem',
-              cursor: isSaving ? 'not-allowed' : 'pointer',
-              color: '#666',
-              padding: '0.5rem',
-              opacity: isSaving ? 0.5 : 1,
-            }}
-            aria-label="Close modal"
+            className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-all disabled:opacity-30 disabled:cursor-not-allowed group"
           >
-            ×
+            <svg className="w-6 h-6 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
-        <div style={{ padding: '1.5rem' }}>
+        {/* Content Section */}
+        <div className="px-8 py-6 max-h-[80vh] overflow-y-auto custom-scrollbar">
           {error && (
-            <div
-              style={{
-                padding: '1rem',
-                marginBottom: '1.5rem',
-                backgroundColor: '#ffebee',
-                color: '#c62828',
-                borderRadius: '6px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <span>{error}</span>
-              <button
-                onClick={clearError}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  fontSize: '1.25rem',
-                  cursor: 'pointer',
-                  color: '#c62828',
-                }}
-              >
-                ×
-              </button>
+            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-2xl flex items-center justify-between animate-in shake-1">
+              <div className="flex items-center gap-3 text-red-700">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+                <span className="text-sm font-bold">{error}</span>
+              </div>
+              <button onClick={clearError} className="text-red-400 hover:text-red-700 font-bold text-xl px-2">×</button>
             </div>
           )}
 
           <EditUserForm
             user={user}
-            onSubmit={handleSubmit}
+            onSubmit={executeUpdate}
             onCancel={onClose}
             isSaving={isSaving}
           />
         </div>
+
+        {/* Loading Overlay (Saving holati uchun) */}
+        {isSaving && (
+          <div className="absolute inset-0 bg-white/40 backdrop-blur-[1px] flex items-center justify-center z-20" />
+        )}
       </div>
     </div>
   );

@@ -11,19 +11,23 @@ const delay = () => {
 
 const shouldFail = () => Math.random() < FAILURE_RATE;
 
-export class ApiError extends Error {
-  constructor(message: string, public statusCode: number) {
-    super(message);
-    this.name = 'ApiError';
-  }
+export interface ApiErrorType extends Error {
+  statusCode: number;
 }
+
+export const createApiError = (message: string, statusCode: number): ApiErrorType => {
+  const error = new Error(message) as ApiErrorType;
+  error.statusCode = statusCode;
+  error.name = 'ApiError';
+  return error;
+};
 
 export const api = {
   async fetchUsers(): Promise<User[]> {
     await delay();
     
     if (shouldFail()) {
-      throw new ApiError('Failed to fetch users', 500);
+      throw createApiError('Failed to fetch users', 500);
     }
     
     return [...mockUsers];
@@ -33,13 +37,13 @@ export const api = {
     await delay();
     
     if (shouldFail()) {
-      throw new ApiError('Network error: Failed to update user. Please try again.', 500);
+      throw createApiError('Network error: Failed to update user. Please try again.', 500);
     }
     
     const userIndex = mockUsers.findIndex(u => u.id === id);
     
     if (userIndex === -1) {
-      throw new ApiError('User not found', 404);
+      throw createApiError('User not found', 404);
     }
     
     const updatedUser = { ...mockUsers[userIndex], ...data };
@@ -52,7 +56,7 @@ export const api = {
     await delay();
     
     if (shouldFail()) {
-      throw new ApiError('Failed to fetch user', 500);
+      throw createApiError('Failed to fetch user', 500);
     }
     
     return mockUsers.find(u => u.id === id) || null;

@@ -9,7 +9,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     <div className="min-h-screen bg-[#f8fafc]">
       {/* Yuqori qism - Header */}
       <header className="bg-white/70 backdrop-blur-xl border-b border-gray-200/60 sticky top-0 z-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)]">
-        <div className="max-w-[1600px] mx-auto px-6 py-4">
+        <div className="max-w-400 mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             {/* Logo va Sarlavha */}
             <div className="flex items-center space-x-4">
@@ -71,16 +71,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
       </header>
 
       {/* Asosiy Content */}
-      <main className="max-w-[1600px] mx-auto px-6 py-8">
+      <main className="max-w-400 mx-auto px-6 py-8">
         <div className="transition-all duration-500 ease-in-out">
           {children}
         </div>
       </main>
 
       {/* Footer (Minimalist) */}
-      <footer className="max-w-[1600px] mx-auto px-6 py-8 border-t border-gray-100 mt-auto">
+      <footer className="max-w-400 mx-auto px-6 py-8 border-t border-gray-100 mt-auto">
         <div className="flex flex-col md:flex-row justify-between items-center text-[13px] text-gray-400 font-medium">
-          <p>© 2026 UsersDashboard. Built for efficiency.</p>
+          <p>© 2026 UsersDashboard. Built for efficiency. (and by rahmonqul)</p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a href="#" className="hover:text-blue-600 transition-colors">Documentation</a>
             <a href="#" className="hover:text-blue-600 transition-colors">Support</a>
